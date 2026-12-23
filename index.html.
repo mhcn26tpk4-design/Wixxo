@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<title>WIXXO</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#090909;
+--panel:#151515;
+--card:#202020;
+--text:#fff;
+--muted:#999;
+--border:#303030;
+--accent:#fff;
+}
+body.light{
+--bg:#f5f5f5;
+--panel:#fff;
+--card:#eee;
+--text:#111;
+--muted:#777;
+--border:#ddd;
+--accent:#111;
+}
+body{
+background:var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+min-height:100vh;
+transition:.2s;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{
+height:65px;
+background:var(--panel);
+border-bottom:1px solid var(--border);
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:0 18px;
+position:sticky;
+top:0;
+z-index:10;
+}
+.logo{
+font-size:29px;
+font-weight:900;
+letter-spacing:-2px;
+}
+.logo span{color:var(--muted)}
+.header-actions{display:flex;gap:15px}
+.header-actions button{
+background:none;border:0;color:var(--text);
+font-size:22px;
+}
+.container{
+max-width:680px;
+margin:auto;
+padding:15px 12px 90px;
+}
+.page{display:none}
+.page.active{display:block}
+.stories{
+display:flex;
+gap:15px;
+overflow-x:auto;
+padding:12px 3px 20px;
+}
+.story{
+min-width:65px;
+text-align:center;
+cursor:pointer;
+font-size:12px;
+}
+.story-circle{
+width:62px;height:62px;
+border-radius:50%;
+border:2px solid var(--text);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:25px;
+margin:auto auto 6px;
+background:var(--card);
+}
+.story.add .story-circle{border-style:dashed}
+.card{
+background:var(--panel);
+border:1px solid var(--border);
+border-radius:14px;
+margin-bottom:15px;
+overflow:hidden;
+}
+.post-header{
+display:flex;
+align-items:center;
+gap:10px;
+padding:13px;
+}
+.avatar{
+width:40px;height:40px;
+border-radius:50%;
+background:var(--card);
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+}
+.username{font-weight:bold}
+.time{color:var(--muted);font-size:12px;margin-top:3px}
+.post-image{
+width:100%;
+max-height:500px;
+object-fit:cover;
+background:var(--card);
+display:block;
+}
+.post-content{padding:12px}
+.post-actions{
+display:flex;
+gap:19px;
+padding:10px 13px;
+}
+.post-actions button{
+background:none;border:0;color:var(--text);
+font-size:22px;
+}
+.post-actions button.liked{color:#ff4665}
+.post-caption{padding:0 13px 13px;line-height:1.5}
+.post-caption b{margin-right:5px}
+.post-comments{
+padding:0 13px 12px;
+color:var(--muted);
+font-size:13px;
+}
+.bottom-nav{
+position:fixed;
+bottom:0;left:0;right:0;
+height:65px;
+background:var(--panel);
+border-top:1px solid var(--border);
+display:flex;
+justify-content:space-around;
+align-items:center;
+z-index:20;
+}
+.bottom-nav button{
+background:none;border:0;
+color:var(--muted);
+font-size:23px;
+}
+.bottom-nav button.active{color:var(--text)}
+h2{font-size:22px;margin:12px 0 18px}
+input,textarea{
+width:100%;
+background:var(--card);
+border:1px solid var(--border);
+border-radius:10px;
+padding:13px;
+color:var(--text);
+outline:none;
+margin-bottom:12px;
+}
+textarea{resize:vertical;min-height:100px}
+.primary{
+background:var(--text);
+color:var(--bg);
+border:0;
+padding:13px 20px;
+border-radius:10px;
+font-weight:bold;
+width:100%;
+}
+.secondary{
+background:var(--card);
+color:var(--text);
+border:1px solid var(--border);
+padding:12px;
+border-radius:10px;
+width:100%;
+margin-top:10px;
+}
+.profile-top{
+display:flex;
+align-items:center;
+gap:20px;
+margin:20px 0;
+}
+.profile-avatar{
+width:85px;height:85px;
+border-radius:50%;
+background:var(--card);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:35px;
+}
+.stats{display:flex;gap:20px;margin-top:15px}
+.stats div{text-align:center}
+.stats b{display:block;font-size:18px}
+.stats small{color:var(--muted)}
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:3px;
+}
+.grid img{
+width:100%;aspect-ratio:1;
+object-fit:cover;
+background:var(--card);
+}
+.result{
+padding:14px;
+border-bottom:1px solid var(--border);
+display:flex;
+gap:12px;
+align-items:center;
+}
+.message{
+padding:13px;
+background:var(--card);
+border-radius:14px;
+margin:10px 0;
+max-width:80%;
+}
+.message.mine{margin-left:auto;background:var(--text);color:var(--bg)}
+.muted{color:var(--muted)}
+.empty{text-align:center;padding:35px;color:var(--muted)}
+.setting{
+display:flex;justify-content:space-between;
+align-items:center;padding:17px 0;
+border-bottom:1px solid var(--border);
+}
+.small-btn{
+border:1px solid var(--border);
+background:var(--card);
+color:var(--text);
+padding:8px 12px;
+border-radius:8px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">WIXXO<span>.</span></div>
+<div class="header-actions">
+<button onclick="showPage('search')">⌕</button>
+<button onclick="showPage('notifications')">♡</button>
+</div>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section class="page active" id="home">
+
+<div class="stories" id="stories">
+<div class="story add" onclick="addStory()">
+<div class="story-circle">+</div>
+Το story σου
+</div>
+</div>
+
+<div id="feed"></div>
+</section>
+
+<!-- SEARCH -->
+<section class="page" id="search">
+<h2>Αναζήτηση</h2>
+<input id="searchInput" placeholder="Αναζήτησε..." oninput="searchPosts()">
+<div id="searchResults"></div>
+</section>
+
+<!-- CREATE -->
+<section class="page" id="create">
+<h2>Δημιουργία ανάρτησης</h2>
+<textarea id="caption" placeholder="Τι σκέφτεσαι;"></textarea>
+<input id="imageUrl" placeholder="Σύνδεσμος εικόνας (προαιρετικά)">
+<button class="primary" onclick="createPost()">Δημοσίευση</button>
+</section>
+
+<!-- MESSAGES -->
+<section class="page" id="messages">
+<h2>Μηνύματα</h2>
+<div id="messageList">
+<div class="empty">Δεν έχεις ακόμα συνομιλίες.</div>
+</div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+<h2>Το προφίλ μου</h2>
+
+<div class="profile-top">
+<div class="profile-avatar" id="profileAvatar">W</div>
+<div>
+<h3 id="profileName">WIXXO User</h3>
+<p class="muted" id="profileBio">Καλώς ήρθες στο WIXXO!</p>
+<div class="stats">
+<div><b id="postCount">0</b><small>Posts</small></div>
+<div><b>0</b><small>Followers</small></div>
+<div><b>0</b><small>Following</small></div>
+</div>
+</div>
+</div>
+
+<button class="secondary" onclick="editProfile()">Επεξεργασία προφίλ</button>
+<h3 style="margin:25px 0 12px">Οι αναρτήσεις μου</h3>
+<div class="grid" id="profileGrid"></div>
+</section>
+
+<!-- NOTIFICATIONS -->
+<section class="page" id="notifications">
+<h2>Ειδοποιήσεις</h2>
+<div class="empty">Δεν υπάρχουν ειδοποιήσεις ακόμα.</div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+<h2>Ρυθμίσεις</h2>
+
+<div class="setting">
+<span>Dark / Light Mode</span>
+<button class="small-btn" onclick="toggleTheme()">Αλλαγή</button>
+</div>
+
+<div class="setting">
+<span>Όνομα χρήστη</span>
+<span class="muted" id="settingName">WIXXO User</span>
+</div>
+
+<div class="setting">
+<span>Έκδοση</span>
+<span class="muted">WIXXO 1.0</span>
+</div>
+
+<button class="secondary" onclick="resetApp()">Επαναφορά εφαρμογής</button>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+<button class="active" onclick="showPage('home',this)">⌂</button>
+<button onclick="showPage('search',this)">⌕</button>
+<button onclick="showPage('create',this)">＋</button>
+<button onclick="showPage('messages',this)">✉</button>
+<button onclick="showPage('profile',this)">◉</button>
+<button onclick="showPage('settings',this)">⚙</button>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let posts = JSON.parse(localStorage.getItem('wixxo_posts') || '[]');
+let stories = JSON.parse(localStorage.getItem('wixxo_stories') || '[]');
+
+let username = localStorage.getItem('wixxo_username') || 'WIXXO User';
+let bio = localStorage.getItem('wixxo_bio') || 'Καλώς ήρθες στο WIXXO!';
+
+function save(){
+localStorage.setItem('wixxo_posts',JSON.stringify(posts));
+localStorage.setItem('wixxo_stories',JSON.stringify(stories));
+}
+
+function showPage(name,button){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+$(name).classList.add('active');
+
+document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active'));
+
+if(button)button.classList.add('active');
+
+if(name==='home')renderFeed();
+if(name==='profile')renderProfile();
+}
+
+function escapeHTML(value){
+return String(value).replace(/[&<>"']/g,c=>({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[c]));
+}
+
+function safeImage(url){
+try{
+const u=new URL(url);
+return ['https:','http:'].includes(u.protocol)?u.href:'';
+}catch(e){return '';}
+}
+
+function renderStories(){
+$('stories').innerHTML=`
+<div class="story add" onclick="addStory()">
+<div class="story-circle">+</div>Το story σου
+</div>`+
+stories.map((s,i)=>`
+<div class="story" onclick="viewStory(${i})">
+<div class="story-circle">${escapeHTML(s.emoji)}</div>
+${escapeHTML(s.name)}
+</div>`).join('');
+}
+
+function renderFeed(){
+if(!posts.length){
+$('feed').innerHTML='<div class="empty">Καλώς ήρθες στο WIXXO!<br><br>Δημιούργησε την πρώτη σου ανάρτηση πατώντας το +.</div>';
+return;
+}
+
+$('feed').innerHTML=posts.map((p,i)=>`
+<article class="card">
+<div class="post-header">
+<div class="avatar">${escapeHTML(p.user[0]||'W')}</div>
+<div>
+<div class="username">${escapeHTML(p.user)}</div>
+<div class="time">${escapeHTML(p.time)}</div>
+</div>
+</div>
+
+${p.image?`<img class="post-image" src="${escapeHTML(p.image)}" alt="Ανάρτηση">`:''}
+
+<div class="post-actions">
+<button class="${p.liked?'liked':''}" onclick="likePost(${i})">${p.liked?'♥':'♡'}</button>
+<button onclick="commentPost(${i})">▢</button>
+<button onclick="sharePost(${i})">↗</button>
+<button onclick="savePost(${i})">${p.saved?'▣':'▢'}</button>
+</div>
+
+<div class="post-caption">
+<b>${escapeHTML(p.user)}</b>${escapeHTML(p.caption)}
+</div>
+
+<div class="post-comments">
+${p.comments.length} σχόλια
+${p.comments.map(c=>`<p><b>${escapeHTML(c.user)}</b> ${escapeHTML(c.text)}</p>`).join('')}
+</div>
+</article>
+`).join('');
+}
+
+function createPost(){
+const caption=$('caption').value.trim();
+const image=safeImage($('imageUrl').value.trim());
+
+if(!caption&&!image){
+alert('Γράψε κάτι ή πρόσθεσε μια εικόνα!');
+return;
+}
+
+posts.unshift({
+user:username,
+caption,
+image,
+time:new Date().toLocaleString('el-GR'),
+liked:false,
+saved:false,
+comments:[]
+});
+
+save();
+$('caption').value='';
+$('imageUrl').value='';
+showPage('home');
+}
+
+function likePost(i){
+posts[i].liked=!posts[i].liked;
+save();
+renderFeed();
+}
+
+function commentPost(i){
+const text=prompt('Γράψε το σχόλιό σου:');
+if(!text||!text.trim())return;
+posts[i].comments.push({user:username,text:text.trim()});
+save();
+renderFeed();
+}
+
+function sharePost(i){
+const p=posts[i];
+const text=p.user+': '+p.caption;
+if(navigator.share){
+navigator.share({title:'WIXXO',text});
+}else if(navigator.clipboard){
+navigator.clipboard.writeText(text).then(()=>alert('Αντιγράφηκε!'));
+}else{
+alert(text);
+}
+}
+
+function savePost(i){
+posts[i].saved=!posts[i].saved;
+save();
+renderFeed();
+}
+
+function addStory(){
+const name=prompt('Όνομα story:');
+if(!name)return;
+stories.push({name:name.trim(),emoji:'●'});
+save();
+renderStories();
+}
+
+function viewStory(i){
+alert(stories[i].name);
+}
+
+function searchPosts(){
+const q=$('searchInput').value.toLowerCase();
+const results=posts.filter(p=>
+p.caption.toLowerCase().includes(q)||
+p.user.toLowerCase().includes(q)
+);
+
+$('searchResults').innerHTML=results.map(p=>`
+<div class="result">
+<div class="avatar">${escapeHTML(p.user[0])}</div>
+<div>
+<b>${escapeHTML(p.user)}</b>
+<p class="muted">${escapeHTML(p.caption)}</p>
+</div>
+</div>
+`).join('') || '<div class="empty">Δεν βρέθηκαν αποτελέσματα.</div>';
+}
+
+function renderProfile(){
+$('profileName').textContent=username;
+$('profileBio').textContent=bio;
+$('settingName').textContent=username;
+$('postCount').textContent=posts.filter(p=>p.user===username).length;
+
+$('profileGrid').innerHTML=posts
+.filter(p=>p.user===username && p.image)
+.map(p=>`<img src="${escapeHTML(p.image)}" alt="Ανάρτηση">`)
+.join('');
+}
+
+function editProfile(){
+const n=prompt('Νέο όνομα:',username);
+if(n&&n.trim()){
+username=n.trim();
+localStorage.setItem('wixxo_username',username);
+}
+const b=prompt('Νέο bio:',bio);
+if(b!==null){
+bio=b;
+localStorage.setItem('wixxo_bio',bio);
+}
+renderProfile();
+}
+
+function toggleTheme(){
+document.body.classList.toggle('light');
+localStorage.setItem(
+'wixxo_theme',
+document.body.classList.contains('light')?'light':'dark'
+);
+}
+
+function resetApp(){
+if(!confirm('Θέλεις να διαγραφούν οι τοπικές αναρτήσεις και τα stories;'))return;
+posts=[];
+stories=[];
+save();
+renderFeed();
+renderStories();
+renderProfile();
+}
+
+if(localStorage.getItem('wixxo_theme')==='light'){
+document.body.classList.add('light');
+}
+
+renderStories();
+renderFeed();
+renderProfile();
+
+</script>
+</body>
+</html>
